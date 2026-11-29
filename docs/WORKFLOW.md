@@ -111,3 +111,10 @@ To rebuild an existing clip in this style you need the rights holder's permissio
 - Watch the temp folder: delete old `remotion-webpack-bundle-*` folders when nothing is rendering.
 
 Full detail, look values and gotchas: [`SKILL.md`](../SKILL.md).
+
+## Token budget
+- Long runs go phase by phase (`references/remake/PHASES.md`), each in a fresh session that reads only `STATE.md`.
+- The phase session never opens images: a viewer agent does, and returns text.
+- `tools/round.sh` does one look round per call, numbers first (`compare_metrics.py`).
+- Mechanical agents run on Sonnet; builders, the viewer and the verifier run on Opus.
+- Meter every session with `tools/token_report.py`.

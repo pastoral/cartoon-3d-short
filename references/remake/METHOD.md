@@ -72,3 +72,9 @@ Proven on the pirates-vs-cruise opening (knox_clip1 0–12 s, Nov 2026) and on a
 - Verify its claims before acting on them: a reported whole-timeline one-frame offset was a repeated first frame in the source (check with a frame-diff cross-correlation of render vs reference: lag 0).
 - Run it on the final render. Cap its tool calls and forbid background scripts (AGENT_BRIEFS.md).
 - Record scores and open items in `REPORT.md`.
+
+## Run it in phases (token budget)
+- Run the method as the five phases in `PHASES.md`, one fresh session each. `STATE.md` is the only handoff between them.
+- Look rounds use `tools/round.sh`, which edits, builds, makes stills and prints the `compare_metrics.py` table in one call.
+- Images are looked at only by a throwaway viewer agent.
+- A single-session run of this method cost ~430M tokens for 30 s. Most of that was one long context re-sent 700 times.
