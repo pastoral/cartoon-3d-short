@@ -10,9 +10,9 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GradeEffect } from "./grade";
 import { SharpenEffect } from "./sharpen";
-import { SHOTS, Shot, camAt, layersAt, FPS, DURATION, LOOKS, Cam, Ov, OUT_W, OUT_H } from "./story";
-import { CAST } from "./cast";
-import { Pen } from "./toon";
+import { SHOTS, Shot, camAt, layersAt, FPS, DURATION, LOOKS, Cam, Ov, OUT_W, OUT_H } from "../story";
+import { CAST } from "../cast";
+import { Pen } from "./pen";
 
 declare global { interface Window { __hf?: { buildReady?: Record<string, Promise<unknown>> }; __pirates?: unknown; __remake?: unknown } }
 

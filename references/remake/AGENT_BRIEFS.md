@@ -3,6 +3,7 @@
 Replace `<PROJECT>` and `<SCRATCH>`. Every agent reads `reference/CONTEXT.md` first. Agents may not edit project files and return their report as their final message; save it yourself to `reference/reports/`.
 
 ## Token rules for every brief (add them to the prompt)
+- Every Opus agent runs at `effort: "medium"`. Never use max effort: it is the user's standing rule.
 - Pass `model` on the Agent call:
   - **Sonnet** for (a)-(c) measurement, frame extraction, bake/render/QA runners and caption tables.
   - **Opus** for builders, the viewer and the verifier.
@@ -36,7 +37,7 @@ Replace `<PROJECT>` and `<SCRATCH>`. Every agent reads `reference/CONTEXT.md` fi
 > 5. Captions: font guess, cap and x-height, baseline y, fill, stroke, shadow, and the exact frame each caption appears/disappears (difference the caption band) with its text.
 > Final message: numeric report ≤ 500 words, tables.
 
-## Verifier (Opus, effort max: the person asked for it)
+## Verifier (Opus, medium effort, never max: run ONCE on final render; use references/VIEWER_BRIEFS.md for intermediate fast-model checks)
 > You are a strict visual verifier for a licensed shot-for-shot remake of <clip, section>. Compare OUR render to the REFERENCE. Do not edit any project files. Files: side-by-side sheet (pairs = reference | ours), our mp4, the reference mp4, full-res stills, gridded reference key frames, reference\reports\*.md. Scripts only in <SCRATCH>\verifyN\.
 > Keep it efficient: at most ~35 tool calls, no scripts left running in the background, short printed output, images as compact sheets. Use frame numbering f1 = first frame (video index 0).
 > Score out of 10: sharpness, framing & positioning, characters, colour day, colour golden/night, lighting, ink/outlines, textures, depth/blur, motion & timing (check named frame ranges frame by frame), overlays & captions. Then the top 6–8 remaining differences, each with frame and a measurable description. Final message ≤ 300 words, first line = overall score.

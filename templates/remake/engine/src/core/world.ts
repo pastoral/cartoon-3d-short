@@ -6,11 +6,11 @@ import * as THREE from "three";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { CARD_K, cardShade } from "./cardshade";
-import { Pen } from "./toon";
+import { Pen } from "./pen";
 import { Sky } from "./sky";
-import { CAST, CharOpts } from "./cast";
-import { SETS, SetState } from "./sets";
-import { Shot, LOOKS, Cam, CastE, OUT_H } from "./story";
+import { CAST, CharOpts } from "../cast";
+import { SETS, SetState } from "../sets";
+import { Shot, LOOKS, Cam, CastE, OUT_H } from "../story";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export const SU = 0.0021; // metres per card design unit (1000 units = 2.1 m)

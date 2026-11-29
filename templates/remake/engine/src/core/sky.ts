@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { untone } from "./shade";
 import { NOINK } from "./ink";
-import { cloudHD, CLOUD_DAY } from "./paint";
+import { cloudHD, CLOUD_DAY } from "./paint_hd";
 
 const SKY_V = "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 const SKY_F = `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;

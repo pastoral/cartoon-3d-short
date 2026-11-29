@@ -9,10 +9,10 @@ Claude does the work at each step. You pick the story, approve the script and re
 | What | Why |
 |---|---|
 | Node 20+, Python 3, ffmpeg | Build, sound and QA tools |
-| A Remotion project with `@remotion/three` | The default engine (the bridge short lives in `src/videos/bridge/`) |
-| `npx hyperframes` (optional) | Only for the HyperFrames path (§4) |
-| Google Chrome (optional) | Bakes the three.js layer on the GPU for the HyperFrames path |
-| A big drive for temp files | Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder and never deletes it. Set `REMOTION_TMP` (or `TEMP`/`TMP` before each render) to a folder on a large drive. |
+| `npx hyperframes` | The default engine wherever applicable (§4) |
+| Google Chrome | Bakes the three.js layer on the GPU for the HyperFrames path |
+| A Remotion project with `@remotion/three` (optional) | Legacy path only when explicitly requested (e.g. `src/videos/bridge/`) |
+| A big drive for temp files (Remotion only) | Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder and never deletes it. Set `REMOTION_TMP` (or `TEMP`/`TMP` before each render) to a folder on a large drive. |
 
 Start it in Claude Code by asking: *"Use the cartoon short skill and make a short about …"*.
 
@@ -21,14 +21,14 @@ Start it in Claude Code by asking: *"Use the cartoon short skill and make a shor
 ```mermaid
 flowchart LR
   A[Story idea] --> B{Engine}
-  B -->|default| R[Remotion + three.js<br/>original story shorts]
-  B -->|on request| H[HyperFrames<br/>three.js baked with GPU Chrome<br/>+ live captions/overlays]
+  B -->|default| H[HyperFrames<br/>three.js baked with GPU Chrome<br/>+ live captions/overlays]
+  B -->|legacy / explicit request| R[Remotion + three.js<br/>original story shorts]
 ```
 
-- **Remotion (default)** for original story shorts.
-- **HyperFrames** when you ask for it. Its own headless capture is too slow for this engine (~40 s per frame), so the 3D layer is baked frame by frame in GPU Chrome (1–5 s per frame) and mounted as a muted video; captions, overlays and audio stay live HyperFrames clips.
+- **HyperFrames (default)** wherever applicable. Its own headless capture is too slow for this engine (~40 s per frame), so the 3D layer is baked frame by frame in GPU Chrome (1–5 s per frame) and mounted as a muted video; captions, overlays and audio stay live HyperFrames clips.
+- **Remotion** only when explicitly requested for a legacy project.
 
-## 3. The Remotion pipeline (original shorts)
+## 3. The legacy Remotion pipeline (only if explicitly requested)
 
 1. **Topic and facts.** One surprising, *true* story with a visible cause and effect, plus an everyday analogy that explains it. Facts and sources go at the top of `SCRIPT.md`.
 2. **Script** (~3.7 words per second, 55–70 s), in this beat order:
@@ -63,8 +63,8 @@ flowchart LR
 6. **Characters.** Drawn with the Canvas2D `Pen` API (`toon.ts`): bean heads, stick limbs, plum outline, a face library. `cast.ts` turns them into camera-facing cards with walk cycles and blinks; `cardshade.ts` lights them with the scene light.
 7. **Post** (`Bridge.tsx`): ink → lens blur → bloom → neutral tone map → grade. Every pixel-sized value scales with output height.
 8. **Sound** (`templates/audio/`). An event table drives synthesized SFX and an original score ducked under the voice, mixed to an exact-length 48 kHz `mix.wav` with stems. Lock the picture timing before making the sound.
-9. **Look checks.** Render stills (`scripts/bridge-stills.mjs`), build side-by-side sheets against your reference frames (`scripts/sbs_sheet.py`), and have a fresh verifier score them.
-10. **Final render.** 2K vertical (1440×2560, `--scale 1.3333`), mux the mix in (`-map 0:v:0 -map 1:a:0`), then run `scripts/short_qa.py` for black, white, frozen and pop frames, loudness and contact sheets. Fix what it finds, then a final audit.
+9. **Look checks.** Run `tools/round_orig.sh` (`check_look.py` numbers first), then a throwaway fast-model viewer (`references/VIEWER_BRIEFS.md`) on compact sheets (`<=4` frames).
+10. **Final render.** 2K vertical (1440×2560, `--scale 1.3333`), mux the mix in (`-map 0:v:0 -map 1:a:0`), then run `scripts/short_qa.py` for black, white, frozen and pop frames, loudness and contact sheets. Fix what it finds, then run **one** final Opus audit (medium effort, never max) (`references/VIEWER_BRIEFS.md`).
 
 ## 4. The HyperFrames path
 
@@ -116,5 +116,5 @@ Full detail, look values and gotchas: [`SKILL.md`](../SKILL.md).
 - Long runs go phase by phase (`references/remake/PHASES.md`), each in a fresh session that reads only `STATE.md`.
 - The phase session never opens images: a viewer agent does, and returns text.
 - `tools/round.sh` does one look round per call, numbers first (`compare_metrics.py`).
-- Mechanical agents run on Sonnet; builders, the viewer and the verifier run on Opus.
+- Mechanical agents run on Sonnet; builders, the viewer and the verifier run on Opus 5.5 at **medium** effort (never max).
 - Meter every session with `tools/token_report.py`.

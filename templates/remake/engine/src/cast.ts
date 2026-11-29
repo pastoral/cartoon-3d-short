@@ -5,7 +5,7 @@
 //   rimY   (optional) design y that sits on a container rim (people standing in barrels, boxes ...), used with
 //          anchor: "rim"; draw the body down below it, the 3D container hides the rest.
 // Build a preview sheet of every key x pose x expr and compare it to reference crops before using a drawing.
-import { Pen } from "./toon";
+import { Pen } from "./core/pen";
 
 export type CharOpts = { expr?: string; pose?: string; blink?: number; mirror?: boolean; t?: number };
 export type CharDef = { w: number; h: number; footY: number; rimY?: number; draw: (p: Pen, o: CharOpts) => void };

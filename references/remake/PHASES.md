@@ -55,7 +55,7 @@ A fresh session per phase keeps each phase's context under ~150K. Each phase rea
 - A Sonnet agent can run the whole phase and report the QA summary in ≤150 words.
 - **Exit check:** QA is clean, apart from planned fast moves.
 
-## P5 Verify and report (Opus max verifier, ~35-call cap)
+## P5 Verify and report (Opus verifier at medium effort, ~35-call cap)
 - **Read:** `STATE.md`, and the verifier brief.
 - **Do:**
   1. Run **one** fresh verifier on the final render.

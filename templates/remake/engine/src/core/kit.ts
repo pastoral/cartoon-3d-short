@@ -3,7 +3,7 @@
 // Recolour the STY palette from your reference's measured hex values.
 import * as THREE from "three";
 import { lam } from "./mats";
-import { facadeHD, roofHD, cobbleHD, rep, rng, ctex } from "./paint";
+import { facadeHD, roofHD, cobbleHD, rep, rng, ctex } from "./paint_hd";
 
 export const STY = [
   { wall: "#f1dfb0", shutter: "#b8243a" },

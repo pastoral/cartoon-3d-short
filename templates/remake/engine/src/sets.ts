@@ -3,9 +3,9 @@
 // Replace with your remake's sets: one per place/time in the reference, matched on gridded key frames.
 import * as THREE from "three";
 import type { Shot, Look, V3 } from "./story";
-import type { Sky } from "./sky";
-import { house, cobbleFloor, tree, flyer, flyUp, Flyer } from "./kit";
-import { allMats } from "./mats";
+import type { Sky } from "./core/sky";
+import { house, cobbleFloor, tree, flyer, flyUp, Flyer } from "./core/kit";
+import { allMats } from "./core/mats";
 
 export type SetState = { root: THREE.Group; update?: (shot: Shot, f: number, look: Look) => void };
 export type SetDef = { origin: V3; build: (root: THREE.Group, sky: Sky) => SetState };

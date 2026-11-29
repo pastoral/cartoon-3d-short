@@ -67,7 +67,7 @@ Proven on the pirates-vs-cruise opening (knox_clip1 0–12 s, Nov 2026) and on a
 4. `python -I tools/short_qa.py out/<name>.mp4 out/qa tools/shots.json` (list planned fast moves in `planned` so they aren't flagged), then `python -I tools/sbs_final.py reference/source_cut.mp4 out/<name>.mp4 out/compare.jpg <frames>` on the **render**.
 
 ## 6. Verify
-- Run a fresh Opus verifier (max effort) on the render with `AGENT_BRIEFS.md` § Verifier. It scores 11 areas out of 10 and lists the top differences.
+- Run a fresh Opus verifier (medium effort, never max) on the render with `AGENT_BRIEFS.md` § Verifier. It scores 11 areas out of 10 and lists the top differences.
 - A new verifier can score lower than the last one (5.6 after 6.1) because it measures differently; two verifiers gave the same 6.1 total while the per-area scores moved by +-1.5. Before chasing new items, check its list for **regressions you introduced** (the second remake's verifier caught two: a disabled coop and a sunken tumbleweed).
 - Verify its claims before acting on them: a reported whole-timeline one-frame offset was a repeated first frame in the source (check with a frame-diff cross-correlation of render vs reference: lag 0).
 - Run it on the final render. Cap its tool calls and forbid background scripts (AGENT_BRIEFS.md).
