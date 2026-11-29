@@ -1,6 +1,9 @@
 # cartoon-3d-short · Step-by-step workflow
 
-How a 55–70 s vertical cartoon story short goes from idea to final render with the **cartoon-3d-short** skill in Claude Code. The style: flat 2D bean-head characters drawn as cards with ink outlines, inside a painted 3D world with black ink lines, a saturated sky, depth-of-field backgrounds and gliding cameras, plus narration, synthesized sound effects and an original march-style score.
+This page shows how a 55–70 s vertical cartoon story short goes from idea to final render with the **cartoon-3d-short** skill.
+- **Where it runs:** Claude Code or Antigravity.
+- **The look:** flat 2D bean-head characters, drawn as cards with ink outlines, inside a painted 3D world with black ink lines, a saturated sky, blurred backgrounds and gliding cameras.
+- **The sound:** narration, synthesized sound effects and an original march-style score.
 
 Claude does the work at each step. You pick the story, approve the script and record (or approve) the voice.
 
@@ -9,30 +12,52 @@ Claude does the work at each step. You pick the story, approve the script and re
 | What | Why |
 |---|---|
 | Node 20+, Python 3, ffmpeg | Build, sound and QA tools |
-| `npx hyperframes` | The default engine wherever applicable (§4) |
-| Google Chrome | Bakes the three.js layer on the GPU for the HyperFrames path |
-| A Remotion project with `@remotion/three` (optional) | Legacy path only when explicitly requested (e.g. `src/videos/bridge/`) |
-| A big drive for temp files (Remotion only) | Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder and never deletes it. Set `REMOTION_TMP` (or `TEMP`/`TMP` before each render) to a folder on a large drive. |
+| `npx hyperframes` | The engine: composites, captions and final render |
+| Google Chrome | Bakes the three.js layer on the GPU, 1–5 s per frame |
+| Remotion + `@remotion/three` (optional) | Only for the legacy path, when you ask for it (§7) |
 
-Start it in Claude Code by asking: *"Use the cartoon short skill and make a short about …"*.
+Start it by asking: *"Use the cartoon short skill and make a short about …"*.
 
-## 2. Pick the engine
+## 2. How a run is organised
 
 ```mermaid
 flowchart LR
-  A[Story idea] --> B{Engine}
-  B -->|default| H[HyperFrames<br/>three.js baked with GPU Chrome<br/>+ live captions/overlays]
-  B -->|legacy / explicit request| R[Remotion + three.js<br/>original story shorts]
+  A[Story idea] --> P1[Phase 1<br/>story + voice]
+  P1 --> P2[Phase 2<br/>world, cast, camera]
+  P2 --> P3[Phase 3<br/>audio]
+  P3 --> P4[Phase 4<br/>bake, render, QA,<br/>one final audit]
+  P4 --> F[MP4 + report]
 ```
 
-- **HyperFrames (default)** wherever applicable. Its own headless capture is too slow for this engine (~40 s per frame), so the 3D layer is baked frame by frame in GPU Chrome (1–5 s per frame) and mounted as a muted video; captions, overlays and audio stay live HyperFrames clips.
-- **Remotion** only when explicitly requested for a legacy project.
+- **Engine:** always HyperFrames, wherever it applies.
+  - The 3D layer is baked frame by frame in GPU Chrome and mounted as a muted video. HyperFrames' own headless capture takes ~40 s per frame for this engine.
+  - Captions, overlays and audio stay live HyperFrames clips.
+- **One phase per session.** Each phase ends by writing a short handoff file:
+  - `HANDOFF.md` for original shorts;
+  - `STATE.md` for remakes.
+  The next phase starts in a fresh session that reads only that file. This stops the context from snowballing.
+- **Numbers before pictures.** Look checks print a numeric table first. Sheets go to a throwaway viewer agent only when the numbers pass, or when the question is about framing or expressions.
+- **Models:**
+  - mechanical agents run on Sonnet;
+  - builders, the viewer and the single final audit run on Opus 5.5 at **medium** effort, never max.
 
-## 3. The legacy Remotion pipeline (only if explicitly requested)
+Full detail: [`references/hyperframes_path.md`](../references/hyperframes_path.md).
 
+## 3. Original short: the four phases
+
+### Set-up
+1. `npx hyperframes init <dir>`: 1080×1920, 30 fps.
+2. Copy in:
+   - `templates/hyperframes/*`;
+   - `templates/remake/engine` → `engine/`;
+   - the tools from `templates/scripts/`.
+3. `cd engine && bash setup.sh <skill>/templates/bridge && npm run build && npm run check`.
+4. Give the project its own port. A stale server on the same port serves the wrong project.
+5. Edit only `engine/src/{story,shots,sets,cast}.ts`, never `engine/src/core/`.
+
+### Phase 1: story and voice
 1. **Topic and facts.** One surprising, *true* story with a visible cause and effect, plus an everyday analogy that explains it. Facts and sources go at the top of `SCRIPT.md`.
 2. **Script** (~3.7 words per second, 55–70 s), in this beat order:
-
     - **Hook:** the absurd fact in one line.
     - **Setting:** year, place, pride.
     - **Action:** escalation over three or four beats, each bigger.
@@ -44,77 +69,83 @@ flowchart LR
     - Never narrate what the viewer can already see.
 
     *You approve the script; after that Claude runs to the end.*
+3. **Voice.** Record or generate `voice/voice.wav`, then make the word timings `voice/words.json` and hand-fix them. Everything is timed to these words.
 
-3. **Voice.** Record or generate `voice.wav`, transcribe it to word timings (`words.json`) and hand-fix them. Everything is timed to these words.
-4. **Shot plan** (`story.ts`). Copy `templates/bridge/` to `src/videos/<name>/` and register a new composition. Then fill the tables:
+### Phase 2: world, cast and camera
+- Fill in the four files:
 
-    | Table | Holds |
-    |---|---|
-    | `SHOTS` | id, frames, light (day/golden), crowd mode, story time |
-    | `CAMS` | camera keys per shot (position, look, FOV, roll) |
-    | `XFADE`, `FLASH_AT` | crossfades at place/time changes, the white flash after the hook |
-    | `KICKS` | impact shakes |
-    | `DOF` / `dofAt` | lens blur per beat |
-    | `FOREGROUND` | near framing props |
+  | File | Holds |
+  |---|---|
+  | `story.ts` | output size, looks (day/golden), the shot table |
+  | `shots.ts` | camera keys, cast placement, overlays, props, fades |
+  | `sets.ts` | the 3D world |
+  | `cast.ts` | the 2D characters and props, drawn with the `Pen` API |
 
-    Every visual reaction lands 0–3 frames before its word.
+- Every visual reaction lands 0–3 frames before its word.
+- Run each look round as one call: `bash tools/round_orig.sh roundN <frames> day`. It edits, builds, makes stills and prints the `check_look.py` table.
+  - Fix the flagged numbers first.
+  - Then send a sheet of up to 4 frames to the viewer agent (`references/VIEWER_BRIEFS.md`).
+  - Keep it to 1–2 visual rounds.
 
-5. **World.** Light presets and palette (`lights.ts`), two-tone shading (`shade.ts`), town and props with sight-line culling (`build.ts`), hand-painted textures (`paint.ts`), sky, fog and river (`world.ts`).
-6. **Characters.** Drawn with the Canvas2D `Pen` API (`toon.ts`): bean heads, stick limbs, plum outline, a face library. `cast.ts` turns them into camera-facing cards with walk cycles and blinks; `cardshade.ts` lights them with the scene light.
-7. **Post** (`Bridge.tsx`): ink → lens blur → bloom → neutral tone map → grade. Every pixel-sized value scales with output height.
-8. **Sound** (`templates/audio/`). An event table drives synthesized SFX and an original score ducked under the voice, mixed to an exact-length 48 kHz `mix.wav` with stems. Lock the picture timing before making the sound.
-9. **Look checks.** Run `tools/round_orig.sh` (`check_look.py` numbers first), then a throwaway fast-model viewer (`references/VIEWER_BRIEFS.md`) on compact sheets (`<=4` frames).
-10. **Final render.** 2K vertical (1440×2560, `--scale 1.3333`), mux the mix in (`-map 0:v:0 -map 1:a:0`), then run `scripts/short_qa.py` for black, white, frozen and pop frames, loudness and contact sheets. Fix what it finds, then run **one** final Opus audit (medium effort, never max) (`references/VIEWER_BRIEFS.md`).
+### Phase 3: audio
+1. Lock the picture timing first.
+2. Copy `templates/audio/*.py` to `audio/`.
+3. Build an event table from `words.json` and the shot table.
+4. Synthesize the SFX and the score, ducked under the voice.
+5. Mix to an exact-length 48 kHz `mix.wav` with stems: music +3 dB, SFX −6 dB, voice unchanged.
 
-## 4. The HyperFrames path
+### Phase 4: bake, render, QA, one audit
+1. Keep the machine awake. Run `PORT=<p> bash tools/bake_all.sh <frames>`. It is incremental: delete PNGs to re-bake a range.
+2. Stop any preview, then run `npx hyperframes check` and `npx hyperframes render -o out/<name>.mp4 --quality delivery -w 2`.
+3. Run `python -I tools/short_qa.py out/<name>.mp4 out/qa shots.json`. It checks for black, white, frozen and pop frames, and loudness. Fix anything it finds.
+4. Run **one** final Opus audit (medium effort) on the QA report and 2–3 contact sheets.
 
-1. **Project:** `npx hyperframes init <dir>`, then copy in `templates/hyperframes/*` and the tools from `templates/scripts/`. Build your world's engine from the `templates/bridge` look modules (ink, lens blur, grade, shading, card shading, paint, `Pen`).
-2. **Build:** `cd engine && npm run build` (esbuild → `assets/js/world.js`, driven by HyperFrames seek time).
-3. **Look:** serve the folder and make reference-vs-ours sheets from GPU stills or HyperFrames snapshots.
-4. **Bake:** `node tools/bake.mjs …` renders each frame in GPU Chrome (incremental), then encode to `assets/world3d.mp4` with ffmpeg.
-5. **Composite:** the baked video is one layer; captions and pops are frame-exact GSAP `set()` calls.
-6. **Render:** `npx hyperframes check`, stop any preview, `npx hyperframes render`, then the QA script.
+## 4. Remake mode (only with the owner's permission)
 
-## 5. Matching a look (any "make it look like X" pass)
+To rebuild an existing clip in this style you need the rights holder's permission, and the result stays private.
+- The method is in `references/remake/METHOD.md`.
+- The phases are in `PHASES.md`, and the agent prompts in `AGENT_BRIEFS.md`.
 
-1. **Measure first.** One analysis agent per topic (motion, depth, textures, characters, lighting, outlines, grade), each writing **numbers, not adjectives** to `references/reports/<topic>.md`.
-2. **Sandboxes with one owner per file:** camera, world, materials, characters and post each get their own copy and only edit their own files.
-3. **Merge** the owned files back (`scripts/bridge_merge.py`), type-check, and re-sync every sandbox.
-4. **Verify** with a fresh verifier: side-by-side sheets, a score out of 10 per area and a numbered fix list, routed back to each file's owner.
+| Phase | What happens |
+|---|---|
+| P1 Measure | Extract the frames and check the count. Three parallel Sonnet agents measure cuts/camera/motion, colour/grade/lighting, and depth/texture/characters/ink/captions into `reference/reports/`. |
+| P2 Build | Fresh Opus builders write `cast.ts`, `sets.ts` and `shots.ts`. Shots with clear anchors are solved with `fit_layout.py` + `emit_cams.py`. |
+| P3 Look rounds (≤3) | Each round is `bash tools/round.sh rN <frames> apply_roundN.py`: edit, build, stills and the `compare_metrics.py` table, in one call. The viewer agent looks only when the numbers pass. |
+| P4 Bake, render, QA | `bake_all.sh`, `hyperframes render`, `short_qa.py`, then `sbs_final.py` sheets of 4 frames each. |
+| P5 Verify | One fresh Opus verifier (medium effort, ~35 calls) on the final render, then `REPORT.md` with the scores and the token table. |
 
-## 6. Remake mode (only with the owner's permission)
+## 5. Token budget
 
-To rebuild an existing clip in this style you need the rights holder's permission, and the result stays private. The method (`references/remake/METHOD.md`, agent prompts in `AGENT_BRIEFS.md`):
+- **One phase per session.** The handoff file is the only memory between phases.
+- **No images in the working session.** Sheets are capped at 1600 px and 4 frames, and the viewer agent returns ≤150 words.
+- **Edit, don't rewrite.** Use Edit or asserting `apply_roundN.py` scripts. Read big files with search or line ranges.
+- **Small agents.** Each brief names its model, a tool-call cap and a ≤150-word answer. Start a fresh builder each round instead of resuming a long-running one.
+- **Meter every session** with `python -I tools/token_report.py <session.jsonl>`.
 
-1. **Measure:** detect cuts, then three parallel measurement agents (cuts/camera/motion; colour/grade/lighting; depth/texture/characters/ink/captions).
-2. **Solve:** gridded key frames → anchors → `templates/remake/fit_layout.py`, a least-squares fit of camera plus character positions, horizon and waterlines (target error < 2 % of frame height); `emit_cams.py` writes the camera keys.
-3. **Build** on the HyperFrames path, fixing one area per round.
-4. **Verify** each render with a fresh verifier, watch for regressions, then bake, render and QA.
-
-## 7. Where files go
+## 6. Where files go
 
 | Folder / file | What's in it |
 |---|---|
 | `SCRIPT.md` | Facts with sources, then the approved script |
+| `HANDOFF.md` / `STATE.md` | The handoff between phase sessions |
 | `voice/` | `voice.wav` and `words.json` |
-| `src/videos/<name>/` | The short's code: story, world, characters, post |
-| `audio/` | Sound scripts, `mix.wav`, stems, `cues.md` |
-| `out/<name>/` | Stills, sheets, QA reports, the final MP4 |
+| `engine/src/` | `story.ts`, `shots.ts`, `sets.ts`, `cast.ts` (never edit `core/`) |
+| `audio/` | Sound scripts, `mix.wav`, stems |
+| `assets/world3d.mp4` | The baked 3D layer |
+| `out/` | Stills, sheets, QA reports, the final MP4 |
+
+## 7. Legacy Remotion path (only if you ask for it)
+
+The original bridge short was built in Remotion + three.js (`templates/bridge/`, `src/videos/bridge/`). Use that path only when you ask for it, or to maintain that project. Its pipeline, look values and gotchas are in [`references/remotion_path.md`](../references/remotion_path.md).
+- Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder and never deletes it. Set `REMOTION_TMP` (or `TEMP`/`TMP`) to a large drive.
+- Remotion writes a silent audio track: mux with `-map 0:v:0 -map 1:a:0`.
 
 ## 8. Quick rules
 
 - Story, characters and voice are always your own. Use reference material for the look, never for content.
-- No captions in Remotion shorts; English only; one steady voice tone; jokes are researched real facts.
+- English only; one steady voice tone; jokes are researched real facts. No captions in original shorts unless you ask for them.
 - Standard mix: music +3 dB, SFX −6 dB, voice unchanged.
-- Every hold creeps (no static hold of 4+ frames); impact shakes flip sign every frame and decay over 7 frames.
-- Keep film grain off (it bloats the file and the look has none).
-- Watch the temp folder: delete old `remotion-webpack-bundle-*` folders when nothing is rendering.
+- Every hold creeps (no static hold of 4+ frames). Impact shakes flip sign every frame and decay over 7 frames.
+- Nothing pops into view. Keep film grain off.
 
 Full detail, look values and gotchas: [`SKILL.md`](../SKILL.md).
-
-## Token budget
-- Long runs go phase by phase (`references/remake/PHASES.md`), each in a fresh session that reads only `STATE.md`.
-- The phase session never opens images: a viewer agent does, and returns text.
-- `tools/round.sh` does one look round per call, numbers first (`compare_metrics.py`).
-- Mechanical agents run on Sonnet; builders, the viewer and the verifier run on Opus 5.5 at **medium** effort (never max).
-- Meter every session with `tools/token_report.py`.
