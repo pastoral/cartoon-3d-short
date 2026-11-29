@@ -1,6 +1,6 @@
-# Remotion path (legacy — only if explicitly requested)
+# Remotion path (only when it has to be)
 
-> **Note:** Always use **HyperFrames** ([`references/hyperframes_path.md`](hyperframes_path.md)) instead of Remotion wherever applicable. Use this Remotion path only when explicitly requested for a legacy project. Also run Opus 5.5 at **medium** effort (never max) wherever applicable.
+> **Note:** Always use **HyperFrames** ([`references/hyperframes_path.md`](hyperframes_path.md)) instead of Remotion wherever applicable. Use this Remotion path only when it has to be: maintaining an existing Remotion project (the bridge short), or a requirement HyperFrames cannot meet. Say why before choosing it. Also run Opus 5.5 at **medium** effort (never max) wherever applicable.
 
 Loaded on demand from SKILL.md. The token rules in SKILL.md ("Token budget") apply here too: look checks go through
 `compare_metrics.py` first and a throwaway viewer agent second; the phase session never Reads a sheet.

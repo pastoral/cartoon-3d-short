@@ -2,7 +2,7 @@
 
 The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.
 
-It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
+It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered on your own PC with three.js and HyperFrames (the 3D layer is baked in GPU Chrome), with no AI video generator.
 
 Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broughton bridge.
 
@@ -21,13 +21,13 @@ Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broug
 
 ## Install
 1. Copy this folder to `~/.claude/skills/cartoon-3d-short/` (clone it there, or download the ZIP).
-2. You need [HyperFrames](https://www.npmjs.com/package/hyperframes) (the default engine; the three.js layer is baked in GPU Chrome), plus Node, Python 3, ffmpeg and Chrome. Remotion with `@remotion/three` is needed only for the legacy path, when you ask for it.
+2. You need [HyperFrames](https://www.npmjs.com/package/hyperframes) (the default engine; the three.js layer is baked in GPU Chrome), plus Node, Python 3, ffmpeg and Chrome. Remotion with `@remotion/three` is needed only when Remotion has to be used (an existing Remotion project, or a need HyperFrames cannot meet).
 3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
 
 Claude then follows `SKILL.md`: topic and facts, then script, then voice, then the shot plan in `story.ts`, then stills, then renders. Agents check your frames against the reports and the frames, and you get the final 2K render and sound mix.
 
 ## Notes
-- Legacy Remotion path only: set `REMOTION_TMP` to a folder on a big drive. Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder.
+- Remotion path only: set `REMOTION_TMP` to a folder on a big drive. Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder.
 - Story, characters and voice should always be your own. Use the references for the look, not the content.
 
 ## License

@@ -14,7 +14,7 @@ Claude does the work at each step. You pick the story, approve the script and re
 | Node 20+, Python 3, ffmpeg | Build, sound and QA tools |
 | `npx hyperframes` | The engine: composites, captions and final render |
 | Google Chrome | Bakes the three.js layer on the GPU, 1–5 s per frame |
-| Remotion + `@remotion/three` (optional) | Only for the legacy path, when you ask for it (§7) |
+| Remotion + `@remotion/three` (optional) | Only when Remotion has to be used (§7) |
 
 Start it by asking: *"Use the cartoon short skill and make a short about …"*.
 
@@ -29,7 +29,7 @@ flowchart LR
   P4 --> F[MP4 + report]
 ```
 
-- **Engine:** always HyperFrames, wherever it applies.
+- **Engine:** HyperFrames by default. Remotion only when it has to be (§7).
   - The 3D layer is baked frame by frame in GPU Chrome and mounted as a muted video. HyperFrames' own headless capture takes ~40 s per frame for this engine.
   - Captions, overlays and audio stay live HyperFrames clips.
 - **One phase per session.** Each phase ends by writing a short handoff file:
@@ -134,9 +134,9 @@ To rebuild an existing clip in this style you need the rights holder's permissio
 | `assets/world3d.mp4` | The baked 3D layer |
 | `out/` | Stills, sheets, QA reports, the final MP4 |
 
-## 7. Legacy Remotion path (only if you ask for it)
+## 7. Remotion (only when it has to be)
 
-The original bridge short was built in Remotion + three.js (`templates/bridge/`, `src/videos/bridge/`). Use that path only when you ask for it, or to maintain that project. Its pipeline, look values and gotchas are in [`references/remotion_path.md`](../references/remotion_path.md).
+The original bridge short was built in Remotion + three.js (`templates/bridge/`, `src/videos/bridge/`). Use Remotion only when it has to be: to maintain an existing Remotion project like that one, or for a requirement HyperFrames cannot meet. Claude says why before choosing it; everything else uses HyperFrames. Its pipeline, look values and gotchas are in [`references/remotion_path.md`](../references/remotion_path.md).
 - Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder and never deletes it. Set `REMOTION_TMP` (or `TEMP`/`TMP`) to a large drive.
 - Remotion writes a silent audio track: mux with `-map 0:v:0 -map 1:a:0`.
 

@@ -1,12 +1,12 @@
 ---
 name: cartoon-3d-short
-description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D world with black ink lines, saturated sky, depth-of-field, gliding cameras, narration, SFX + score), rendered with HyperFrames (default, GPU Chrome baked) or legacy Remotion + three.js (only when explicitly requested), or as a licensed shot-for-shot remake. Use when the user asks for a cartoon 3D short, "like the bridge short", "use the cartoon short skill", or a HyperFrames story video in this style.
+description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D world with black ink lines, saturated sky, depth-of-field, gliding cameras, narration, SFX + score), rendered with HyperFrames (default, GPU Chrome baked) or Remotion + three.js only when it has to be (an existing Remotion project, or a need HyperFrames cannot meet), or as a licensed shot-for-shot remake. Use when the user asks for a cartoon 3D short, "like the bridge short", "use the cartoon short skill", or a HyperFrames story video in this style.
 ---
 
 # Cartoon 3D Story Short
 
 ## User Rules
-- **Engine:** always use **HyperFrames** instead of Remotion wherever applicable (use Remotion only if explicitly requested for a legacy project).
+- **Engine:** **HyperFrames is the default** for everything. Use Remotion only when it has to be: maintaining an existing Remotion project (the bridge short), or a requirement HyperFrames cannot meet. Say why before choosing Remotion.
 - English only; no captions or labels in original shorts; one steady narrator tone; jokes are researched real facts.
 - Standard audio mix: music +3 dB, SFX -6 dB, voice unchanged (-14 LUFS target).
 - **Tiered verification:** deterministic Python QA (`short_qa.py`, `check_look.py`) + fast/cheap model (`Sonnet`/`Flash`) for intermediate stills; **Opus 5.5 at medium effort ONLY for the final render audit (never max effort)**.
@@ -23,7 +23,7 @@ description: Make a ~55-70 s vertical cartoon story short in the "2D characters 
 
 ## Mode Router (Read ONLY the One Active Path)
 - **Original story short with HyperFrames (default — use wherever applicable):** read `references/hyperframes_path.md`
-- **Original story short with Remotion (legacy — only if explicitly requested):** read `references/remotion_path.md`
+- **Original story short with Remotion (only when it has to be — see Engine rule):** read `references/remotion_path.md`
 - **Licensed shot-for-shot remake (HyperFrames, owner permission required):** read `references/remake/METHOD.md`
 - **Visual checks & final audit prompts:** read `references/VIEWER_BRIEFS.md`
 
