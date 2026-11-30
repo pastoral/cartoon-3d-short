@@ -38,6 +38,18 @@ export const jit = (r: () => number, hex: string, dv = 0.1, dh = 5, ds = 0.15) =
   _jc.setHSL((_hsl.h + ((r() * 2 - 1) * dh) / 360 + 1) % 1, Math.min(1, _hsl.s * k(ds)), Math.min(0.97, _hsl.l * k(dv)));
   return "#" + _jc.getHexString();
 };
+/** scale the HSL lightness of a hex colour */
+const dim = (hex: string, k: number) => {
+  _jc.set(hex).getHSL(_hsl);
+  _jc.setHSL(_hsl.h, _hsl.s, Math.min(0.92, _hsl.l * k));
+  return "#" + _jc.getHexString();
+};
+/** brick colour with strong per-brick value variation (lightness +-24 %), plus ~1 in 8 dark clinker
+ *  and ~1 in 10 pale, sun-bleached bricks (same as bridge/paint.ts; used by facadeHD's brick walls) */
+export const brickCol = (r: () => number) => {
+  const c = jit(r, pick(r, ["#c0583a", "#b44f35", "#c8643f", "#a94a33", "#cf6e45", "#b9603f"]), 0.24, 6, 0.15), u = r();
+  return u < 0.12 ? dim(c, 0.68) : u > 0.9 ? dim(c, 1.22) : c;
+};
 
 // ---------------- HD painters (textures.md 5.1, from compare/textures/proto/paint_recipe.ts) ----------------
 type R = () => number;
