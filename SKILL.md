@@ -1,13 +1,15 @@
 ---
 name: cartoon-3d-short
-description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D world with black ink lines, saturated sky, depth-of-field, gliding cameras, narration, SFX + score), rendered with HyperFrames (default, GPU Chrome baked) or Remotion + three.js only when it has to be (an existing Remotion project, or a need HyperFrames cannot meet), or as a licensed shot-for-shot remake. Use when the user asks for a cartoon 3D short, "like the bridge short", "use the cartoon short skill", or a HyperFrames story video in this style.
+description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D world with black ink lines, saturated sky, depth-of-field, gliding cameras, narration, SFX + score, captions with emoji/logos, plus a YouTube Shorts + TikTok publish kit with 3 covers), rendered with HyperFrames (default, GPU Chrome baked) or Remotion + three.js only when it has to be (an existing Remotion project, or a need HyperFrames cannot meet), or as a licensed shot-for-shot remake. Use when the user asks for a cartoon 3D short, "like the bridge short", "use the cartoon short skill", or a HyperFrames story video in this style.
 ---
 
 # Cartoon 3D Story Short
 
 ## User Rules
 - **Engine:** **HyperFrames is the default** for everything. Use Remotion only when it has to be: maintaining an existing Remotion project (the bridge short), or a requirement HyperFrames cannot meet. Say why before choosing Remotion.
-- English only; no captions or labels in original shorts; one steady narrator tone; jokes are researched real facts.
+- English only; one steady narrator tone; jokes are researched real facts.
+- **Captions on by default** in the house style: phrase captions on dark translucent boxes, the spoken word in a light-blue capsule, key words stay highlighted, emoji after key words, and logos (only user-supplied files in `assets/logos/`) for brands/places the narration names. Generator: `templates/captions/make_captions.py`. No other on-screen labels.
+- **Every short ends with a publish kit:** `publish.md` for YouTube Shorts + TikTok (titles, description, tags, hashtags, TikTok caption/hook text) and 3 simple 9:16 covers (bold / minimal / question) from `templates/publish/`. Never upload or post.
 - Standard audio mix: music +3 dB, SFX -6 dB, voice unchanged (-14 LUFS target).
 - **Tiered verification:** deterministic Python QA (`short_qa.py`, `check_look.py`) + fast/cheap model (`Sonnet`/`Flash`) for intermediate stills; **Opus 5.5 at medium effort ONLY for the final render audit (never max effort)**.
 - **Opus effort:** run Opus 5.5 at **medium** effort wherever applicable (Agent `effort: "medium"`); never max.
@@ -16,7 +18,7 @@ description: Make a ~55-70 s vertical cartoon story short in the "2D characters 
 
 ## Token-Budget Discipline (Mandatory)
 1. **Never read `engine/src/core/` or `references/reports/*.md` or `references/archive/`** during normal short production. Edit ONLY `engine/src/{story,shots,sets,cast}.ts`.
-2. **Phase-isolated execution:** split work into 4 phases (1: Script/Voice -> 2: 3D/Camera -> 3: Audio -> 4: Bake/Render/Audit) using a compact `HANDOFF.md` (<40 lines) between phases so context resets instead of snowballing. When a phase's exit check passes, **start the next phase session yourself** (`start_session`, initiation "user_asked", context "fresh", brief: read HANDOFF.md and run phase N); do the same for needed fix sessions. Don't wait for the user's click; fall back to a card only if the app refuses.
+2. **Phase-isolated execution:** split work into 4 phases (1: Script/Voice -> 2: 3D/Camera -> 3: Audio -> 4: Captions/Bake/Render/Audit -> 5: Publish kit) using a compact `HANDOFF.md` (<40 lines) between phases so context resets instead of snowballing. When a phase's exit check passes, **start the next phase session yourself** (`start_session`, initiation "user_asked", context "fresh", brief: read HANDOFF.md and run phase N); do the same for needed fix sessions. Don't wait for the user's click; fall back to a card only if the app refuses.
 3. **Numbers before pixels:** run `tools/round_orig.sh` (`check_look.py`) or `compare_metrics.py` first. Never open `.jpg`/`.png` images in the main editing thread.
 4. **Isolated throwaway viewers:** send compact sheets (<=4 frames, <=1200 px) to a fresh viewer subagent (`references/VIEWER_BRIEFS.md`).
 5. **No noisy logs in context:** redirect build/bake logs to files and `tail` only on failure.

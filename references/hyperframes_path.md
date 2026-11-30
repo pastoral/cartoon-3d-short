@@ -9,6 +9,7 @@ Portable across Claude Code and Antigravity.
    - `templates/hyperframes/*`
    - `templates/remake/engine` -> `engine/`
    - `templates/scripts/{stills.sh,round_orig.sh,check_look.py,bake.mjs,bake_all.sh,short_qa.py,sbs_sheet.py,sbs_final.py}` -> `tools/`
+   - `templates/captions/make_captions.py` and `templates/publish/thumbs.py` -> `tools/`
 3. Install core modules and dependencies:
    ```bash
    cd engine && bash setup.sh <skill>/templates/bridge
@@ -65,7 +66,22 @@ Run each phase cleanly and write/update `HANDOFF.md` (<40 lines) at the end of e
    python -I tools/short_qa.py out/<name>.mp4 out/qa shots.json
    ```
    Fix any black, white, frozen (>=12 f), pop frames, or loudness issues.
-4. Run **ONE Final Render Auditor** (`references/VIEWER_BRIEFS.md`, Opus 5.5 at medium effort, never max) on `out/qa/report.md` + 2–3 `out/qa/sheet_*.jpg` contact sheets.
+4. Run **ONE Final Render Auditor** (`references/VIEWER_BRIEFS.md`, Opus 5.5 at medium effort, never max) on `out/qa/report.md` + 2–3 `out/qa/sheet_*.jpg` contact sheets. It also checks caption readability, timing and that no caption covers the key action.
+
+**Captions (house style, on by default; do this before step 2's render):**
+- Write `captions.json` (see the header of `tools/make_captions.py`): duration, keywords (8–16 story words that keep the capsule), one emoji after ~12–20 key words, `y_override` for shots where 70 % height covers the action, spelling `fix`es.
+- **Logos:** only for real brands, places or organisations the narration names, from files the user supplied or approved in `assets/logos/`; never fetch or draw one. Ask the user once per short which logos (if any) to use.
+- Run `python -I tools/make_captions.py`, then mount it in `index.html` above the 3D layer:
+  ```html
+  <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html"
+    data-start="0" data-duration="<DUR>" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:5"></div>
+  ```
+- Captions are a live HyperFrames clip: changing them needs a re-render, never a re-bake. Snapshot 4–6 phrase frames (`npx hyperframes snapshot`) and send them to a viewer to check nothing important is covered.
+
+### Phase 5 — Publish kit (can run at the end of the Phase 4 session)
+1. **Covers:** pick 3 frames with no captions (`out/bake/f_NNNN.png`, or a render still between phrases), write `thumbs.json` (see the header of `tools/thumbs.py`) and run `python -I tools/thumbs.py`. It makes 3 simple, distinct 9:16 covers: **A bold claim**, **B minimal/elegant**, **C question/reaction**. One viewer agent checks `thumbs/preview.jpg` (text inside the frame, readable at phone-thumbnail size, nothing in the bottom 20 %).
+2. **`publish.md`:** fill `templates/publish/publish_template.md` for **YouTube Shorts** (4 titles, description with sources, tags, pinned comment) and **TikTok** (on-screen hook text, caption, hashtags, cover, settings). Every claim must be in `SCRIPT.md`'s sources table.
+3. Deliver the MP4, the 3 covers and `publish.md` with SendUserFile. Never upload or post anything yourself.
 
 ## 3. Proven HyperFrames Look & Gotchas
 - **Shading:** two-tone `lambert 0`, `term 0.02`; `PCFShadowMap` (hard shadows); no bloom; flat cards (`charGrad 0`, `bodyGrad 0`).

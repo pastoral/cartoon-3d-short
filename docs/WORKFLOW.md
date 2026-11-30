@@ -25,8 +25,9 @@ flowchart LR
   A[Story idea] --> P1[Phase 1<br/>story + voice]
   P1 --> P2[Phase 2<br/>world, cast, camera]
   P2 --> P3[Phase 3<br/>audio]
-  P3 --> P4[Phase 4<br/>bake, render, QA,<br/>one final audit]
-  P4 --> F[MP4 + report]
+  P3 --> P4[Phase 4<br/>captions, bake, render,<br/>QA, one final audit]
+  P4 --> P5[Phase 5<br/>publish kit:<br/>publish.md + 3 covers]
+  P5 --> F[MP4 + covers + publish.md]
 ```
 
 - **Engine:** HyperFrames by default. Remotion only when it has to be (§7).
@@ -43,7 +44,7 @@ flowchart LR
 
 Full detail: [`references/hyperframes_path.md`](../references/hyperframes_path.md).
 
-## 3. Original short: the four phases
+## 3. Original short: the five phases
 
 ### Set-up
 1. `npx hyperframes init <dir>`: 1080×1920, 30 fps.
@@ -98,7 +99,19 @@ Full detail: [`references/hyperframes_path.md`](../references/hyperframes_path.m
 1. Keep the machine awake. Run `PORT=<p> bash tools/bake_all.sh <frames>`. It is incremental: delete PNGs to re-bake a range.
 2. Stop any preview, then run `npx hyperframes check` and `npx hyperframes render -o out/<name>.mp4 --quality delivery -w 2`.
 3. Run `python -I tools/short_qa.py out/<name>.mp4 out/qa shots.json`. It checks for black, white, frozen and pop frames, and loudness. Fix anything it finds.
-4. Run **one** final Opus audit (medium effort) on the QA report and 2–3 contact sheets.
+4. Run **one** final Opus audit (medium effort) on the QA report and 2–3 contact sheets, including caption readability and timing.
+
+**Captions** (on by default; made before the render):
+- The house style is phrase captions on dark translucent boxes. The spoken word sits in a light-blue capsule, key words stay highlighted, and an emoji pops in after key words.
+- Logos appear only for brands or places the narration names, and only from files you supply in `assets/logos/`.
+- Fill `captions.json`, run `python -I tools/make_captions.py`, and mount `compositions/captions.html` in `index.html`. Captions are a live clip, so changing them needs a re-render but never a re-bake.
+
+### Phase 5: publish kit
+1. Pick 3 caption-free frames, fill `thumbs.json`, and run `python -I tools/thumbs.py`. This makes three simple 9:16 covers: **A** a bold claim, **B** minimal and elegant, **C** a question or reaction.
+2. Fill `publish.md` from `templates/publish/publish_template.md`:
+   - **YouTube Shorts:** 4 titles, a description with sources, tags and a pinned comment.
+   - **TikTok:** the hook text, caption, hashtags, cover and settings.
+3. Claude delivers the MP4, the covers and `publish.md`. You upload them yourself.
 
 ## 4. Remake mode (only with the owner's permission)
 
@@ -133,6 +146,9 @@ To rebuild an existing clip in this style you need the rights holder's permissio
 | `audio/` | Sound scripts, `mix.wav`, stems |
 | `assets/world3d.mp4` | The baked 3D layer |
 | `out/` | Stills, sheets, QA reports, the final MP4 |
+| `captions.json`, `compositions/captions.html` | Caption settings and the generated caption clip |
+| `assets/logos/` | Logo files you supplied for captions |
+| `thumbs/`, `thumbs.json`, `publish.md` | The 3 covers, their settings, the YouTube Shorts + TikTok publish kit |
 
 ## 7. Remotion (only when it has to be)
 
@@ -143,7 +159,7 @@ The original bridge short was built in Remotion + three.js (`templates/bridge/`,
 ## 8. Quick rules
 
 - Story, characters and voice are always your own. Use reference material for the look, never for content.
-- English only; one steady voice tone; jokes are researched real facts. No captions in original shorts unless you ask for them.
+- English only; one steady voice tone; jokes are researched real facts. Captions are on by default, in the house style with emoji (and your logos).
 - Standard mix: music +3 dB, SFX −6 dB, voice unchanged.
 - Every hold creeps (no static hold of 4+ frames). Impact shakes flip sign every frame and decay over 7 frames.
 - Nothing pops into view. Keep film grain off.
