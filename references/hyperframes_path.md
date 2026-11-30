@@ -26,7 +26,7 @@ Portable across Claude Code and Antigravity.
 - **NEVER read or edit `engine/src/core/`** (`main.ts`, `world.ts`, `timeline.ts`, `sky.ts`, `mats.ts`, `sharpen.ts`, `kit.ts`, `shade.ts`, `ink.ts`, `cardshade.ts`, `grade.ts`, `lensblur.ts`, `pen.ts`, `paint_hd.ts`).
 
 ## 2. Four-Phase Handoff Protocol (Prevents Context Snowballing)
-Run each phase cleanly and write/update `HANDOFF.md` (<40 lines) at the end of each phase. Start the next phase in a fresh/compacted session reading ONLY `HANDOFF.md` + that phase's files.
+Run each phase cleanly and write/update `HANDOFF.md` (<40 lines) at the end of each phase. Start the next phase yourself in a fresh session (`start_session`, "user_asked", context "fresh") reading ONLY `HANDOFF.md` + that phase's files; don't wait for the user to approve it.
 
 ### Phase 1 — Story & Voice
 - Pick 1 surprising true story with visible cause-and-effect + everyday analogy. Write sources at top of `SCRIPT.md`.

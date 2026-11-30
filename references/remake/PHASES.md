@@ -9,7 +9,7 @@ A fresh session per phase keeps each phase's context under ~150K. Each phase rea
 - **End:**
   - update `STATE.md`: phase done, decisions, open fixes with frame numbers, scores, the exact next command;
   - run `python -I tools/token_report.py <this session's jsonl>` and add its TOTAL line to `STATE.md`'s cost log;
-  - propose the next phase as a new session (`start_session`, context "fresh", brief "read <project>/STATE.md and run phase N").
+  - start the next phase yourself as a new session (`start_session`, initiation "user_asked", context "fresh", brief "read <project>/STATE.md and run phase N"); don't wait for the user's click (fall back to a card only if the app refuses).
 - **Images:** never Read an image in the phase session. Sheets go to a viewer agent (`AGENT_BRIEFS.md`).
 - **Batching:** batch shell work. One `round.sh` call per look round; one `bake_all.sh` call for the whole bake.
 - **Long jobs:** run anything over ~2 min in the background, and request keep-awake for bakes and renders.

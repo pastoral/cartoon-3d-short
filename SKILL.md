@@ -16,7 +16,7 @@ description: Make a ~55-70 s vertical cartoon story short in the "2D characters 
 
 ## Token-Budget Discipline (Mandatory)
 1. **Never read `engine/src/core/` or `references/reports/*.md` or `references/archive/`** during normal short production. Edit ONLY `engine/src/{story,shots,sets,cast}.ts`.
-2. **Phase-isolated execution:** split work into 4 phases (1: Script/Voice -> 2: 3D/Camera -> 3: Audio -> 4: Bake/Render/Audit) using a compact `HANDOFF.md` (<40 lines) between phases so context resets instead of snowballing.
+2. **Phase-isolated execution:** split work into 4 phases (1: Script/Voice -> 2: 3D/Camera -> 3: Audio -> 4: Bake/Render/Audit) using a compact `HANDOFF.md` (<40 lines) between phases so context resets instead of snowballing. When a phase's exit check passes, **start the next phase session yourself** (`start_session`, initiation "user_asked", context "fresh", brief: read HANDOFF.md and run phase N); do the same for needed fix sessions. Don't wait for the user's click; fall back to a card only if the app refuses.
 3. **Numbers before pixels:** run `tools/round_orig.sh` (`check_look.py`) or `compare_metrics.py` first. Never open `.jpg`/`.png` images in the main editing thread.
 4. **Isolated throwaway viewers:** send compact sheets (<=4 frames, <=1200 px) to a fresh viewer subagent (`references/VIEWER_BRIEFS.md`).
 5. **No noisy logs in context:** redirect build/bake logs to files and `tail` only on failure.
