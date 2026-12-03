@@ -13,6 +13,7 @@ A fresh session per phase keeps each phase's context under ~150K. Each phase rea
 - **Images:** never Read an image in the phase session. Sheets go to a viewer agent (`AGENT_BRIEFS.md`).
 - **Batching:** batch shell work. One `round.sh` call per look round; one `bake_all.sh` call for the whole bake.
 - **Long jobs:** run anything over ~2 min in the background, and request keep-awake for bakes and renders.
+- **Never stall:** watch background jobs (newest output file, log tail). If one dies or stops writing for >5 min, read its log, fix it and resume it yourself. If the phase must stop, tell the user at once why, what is done and the exact resume command, and add a `## Stopped` section to `STATE.md`.
 
 ## P1 Measure (Sonnet agents, main session Opus)
 - **Read:** the request, `references/remake/METHOD.md` §1, and `AGENT_BRIEFS.md` (a–c).

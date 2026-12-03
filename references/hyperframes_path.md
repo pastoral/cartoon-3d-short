@@ -27,6 +27,7 @@ Portable across Claude Code and Antigravity.
 - **NEVER read or edit `engine/src/core/`** (`main.ts`, `world.ts`, `timeline.ts`, `sky.ts`, `mats.ts`, `sharpen.ts`, `kit.ts`, `shade.ts`, `ink.ts`, `cardshade.ts`, `grade.ts`, `lensblur.ts`, `pen.ts`, `paint_hd.ts`).
 
 ## 2. Four-Phase Handoff Protocol (Prevents Context Snowballing)
+**Never stall:** a phase keeps going until its exit check passes. Watch background jobs (newest output file, log tail); if one dies or stops writing for >5 min, read its log, fix, and resume it (bake is incremental). If the phase must stop, tell the user at once why, what is done and the exact resume command, and add a `## Stopped` section to `HANDOFF.md` with the same.
 Run each phase cleanly and write/update `HANDOFF.md` (<40 lines) at the end of each phase. Start the next phase yourself in a fresh session (`start_session`, "user_asked", context "fresh") reading ONLY `HANDOFF.md` + that phase's files; don't wait for the user to approve it.
 
 ### Phase 1 — Story & Voice
@@ -52,7 +53,7 @@ Run each phase cleanly and write/update `HANDOFF.md` (<40 lines) at the end of e
 - Update `HANDOFF.md` with `mix.wav` path and loudness check.
 
 ### Phase 4 — Bake, Render, QA & Single Final Opus Audit
-1. Keep machine awake. Bake 3D layer in GPU Chrome:
+1. Keep machine awake. Bake 3D layer in GPU Chrome (in the background; watch it and resume it yourself if it stops, see the Never-stall rule in SKILL.md):
    ```bash
    PORT=8766 bash tools/bake_all.sh <total_frames>
    ```

@@ -97,6 +97,7 @@ Full detail: [`references/hyperframes_path.md`](../references/hyperframes_path.m
 
 ### Phase 4: bake, render, QA, one audit
 1. Keep the machine awake. Run `PORT=<p> bash tools/bake_all.sh <frames>`. It is incremental: delete PNGs to re-bake a range.
+   Claude watches the bake. If it stops, Claude reads the log and resumes it without being asked.
 2. Stop any preview, then run `npx hyperframes check` and `npx hyperframes render -o out/<name>.mp4 --quality delivery -w 2`.
 3. Run `python -I tools/short_qa.py out/<name>.mp4 out/qa shots.json`. It checks for black, white, frozen and pop frames, and loudness. Fix anything it finds.
 4. Run **one** final Opus audit (medium effort) on the QA report and 2–3 contact sheets, including caption readability and timing.
@@ -158,6 +159,7 @@ The original bridge short was built in Remotion + three.js (`templates/bridge/`,
 
 ## 8. Quick rules
 
+- Claude never silently stops. A stalled job is resumed automatically. If a phase has to stop, Claude tells you why, what is done and how to resume, and writes the same into `HANDOFF.md` / `STATE.md`.
 - Story, characters and voice are always your own. Use reference material for the look, never for content.
 - English only; one steady voice tone; jokes are researched real facts. Captions are on by default, in the house style with emoji (and your logos).
 - Standard mix: music +3 dB, SFX −6 dB, voice unchanged.

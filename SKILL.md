@@ -14,6 +14,7 @@ description: Make a ~55-70 s vertical cartoon story short in the "2D characters 
 - **Tiered verification:** deterministic Python QA (`short_qa.py`, `check_look.py`) + fast/cheap model (`Sonnet`/`Flash`) for intermediate stills; **Opus 5.5 at medium effort ONLY for the final render audit (never max effort)**.
 - **Opus effort:** run Opus 5.5 at **medium** effort wherever applicable (Agent `effort: "medium"`); never max.
 - Save after every step; `"Just do it"` once the script is approved.
+- **Never stall:** keep working until the phase's exit check passes. Run long jobs (bake, render, mix) in the background with keep-awake on, and watch them with a progress check (the newest file in `out/bake`, the log tail). When a job dies or stops writing for over 5 minutes, find the cause in its log and **resume it yourself** (`bake_all.sh` is incremental) without waiting to be asked. If you must stop (a blocker only the user can clear, a refused session start, a crash you can't fix), tell the user right away: **why it stopped, what is done, and the exact command or step to resume**, and write the same into `HANDOFF.md` under `## Stopped`.
 - Reference material (`references/`) is private study only: never copy their scripts, shots, or characters, and never name the channel.
 
 ## Token-Budget Discipline (Mandatory)
